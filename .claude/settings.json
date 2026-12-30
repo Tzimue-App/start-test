@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "../method"
+    ],
+    "allow": [
+      "Bash(git -C ../method status *)",
+      "Bash(git -C ../method add *)",
+      "Bash(git -C ../method mv *)",
+      "Bash(git -C ../method commit *)",
+      "Bash(git -C ../method push)",
+      "Bash(gh label list *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(git status *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git stash create)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(python3 .claude/scripts/post-review.py *)",
+      "Bash(python3 bump_version.py check *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue edit *)",
+      "Bash(gh issue comment *)",
+      "Bash(gh api *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr ready *)"
+    ],
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Read(/secrets/**)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *rulesets*)",
+      "Edit(/.claude/**)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/REVIEW.md)",
+      "Edit(/GLOSSARY.md)",
+      "Edit(/GLOSSARY-MAP.md)",
+      "Edit(/docs/adr/**)"
+    ]
+  }
+}

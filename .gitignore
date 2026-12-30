@@ -1,0 +1,27 @@
+# Secrets: never committed. Give an example of each one in env.example, without a real value
+.env
+.env.*
+/secrets/
+*.pem
+*.key
+
+# Working files of the Claude reviews, and personal settings
+.review/
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Built files and dependencies
+build/
+dist/
+target/
+.gradle/
+node_modules/
+__pycache__/
+.venv/
+coverage/
+
+# Logs, editors, systems
+*.log
+.idea/
+.vscode/
+.DS_Store
