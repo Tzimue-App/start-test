@@ -1,0 +1,32 @@
+name: Validation
+
+# The person ticks a box in the pull request into main once they have tried the version by hand.
+# The box names the version: a new beta asks for a new validation.
+# Kept apart from pull-request.yml, so that ticking the box does not run every test again.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  manual-validation:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Look for the ticked box
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD: ${{ github.head_ref }}
+        run: python3 .github/scripts/validation.py

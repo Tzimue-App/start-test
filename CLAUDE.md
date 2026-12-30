@@ -18,10 +18,13 @@ One issue, one pull request. A pull request changes at most 400 lines, generated
 
 ## Interfaces
 
-Contract files: <CONTRACT_FILES>. A change to an interface starts with its contract file, then the code on both sides.
+Contract files: api/openapi.yaml. A change to an interface starts with its contract file, then the code on both sides.
 
 ## Commands
 
-<CHECK_COMMANDS>
+From the root of the repository, for each module:
+
+- `bash api/ci.sh lint`, `bash api/ci.sh unit`, `bash api/ci.sh integration`
+- `bash e2e/ci.sh lint`, `bash e2e/ci.sh unit`, `bash e2e/ci.sh integration`
 
 `unit` fails when the unit tests cover less than `COVERAGE_MIN` % of the lines, set at the top of the `ci.sh` of each module. Never lower it to make a check pass.

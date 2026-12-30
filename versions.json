@@ -1,0 +1,8 @@
+{
+  "name": "start-test",
+  "version": "0.0.0",
+  "modules": {
+    "api": "api/pyproject.toml",
+    "e2e": "e2e/pyproject.toml"
+  }
+}

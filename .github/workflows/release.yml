@@ -1,0 +1,82 @@
+name: Release
+
+# After a merge into dev (alpha), test (beta) or main (stable): write the version, build and check
+# the images, publish them, then push the commit and the tag, and carry the result back.
+# All in one run: a tag never exists without its images.
+
+on:
+  push:
+    branches: [dev, test, main]
+
+# One release at a time for the three branches, since a back-merge writes to the others
+concurrency:
+  group: release
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    # The commits this workflow pushes must not start it again
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Write the version
+        id: version
+        run: bash .github/scripts/release.sh prepare
+
+      - name: Build and check the images
+        if: ${{ steps.version.outputs.tag != '' }}
+        uses: ./.github/actions/stack
+        with:
+          version: ${{ steps.version.outputs.version }}
+          e2e: ${{ github.ref_name == 'main' }}
+          scan: ${{ github.ref_name == 'main' }}
+
+      # The rights to write are given only now, after the code of the project has run
+      - name: Get the token of the release app
+        id: app
+        if: ${{ steps.version.outputs.tag != '' }}
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Publish the images, the commit and the tag
+        if: ${{ steps.version.outputs.tag != '' }}
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PACKAGES_TOKEN: ${{ github.token }}
+          START: ${{ steps.version.outputs.start }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          echo "$PACKAGES_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash .github/scripts/release.sh publish
+
+      - name: Carry the version back
+        if: ${{ steps.version.outputs.tag != '' && github.ref_name != 'dev' }}
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: bash .github/scripts/release.sh back-merge
+
+      # Last: without it, the version is still complete
+      - name: Publish the release note
+        if: ${{ steps.version.outputs.tag != '' }}
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: bash .github/scripts/release.sh note

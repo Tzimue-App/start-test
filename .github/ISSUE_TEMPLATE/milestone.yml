@@ -1,0 +1,54 @@
+name: Milestone file
+description: The plan of one milestone, and the place for the open questions of its implementation. Created by /milestone, one per milestone.
+title: "M<major>.<minor> – <goal>"
+labels: ["question", "milestone: planned"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One milestone file per milestone, in that milestone, with the same title.
+        Its status is its label: `milestone: planned`, then `milestone: in-progress`, then `milestone: done`, changed by a person.
+        Open questions raised during implementation are listed in *Open questions*, one line each. The comments hold the reports of the milestone reviews, and the discussion.
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What the milestone delivers, in one sentence.
+    validations:
+      required: true
+
+  - type: textarea
+    id: in-scope
+    attributes:
+      label: In scope
+      description: What the milestone covers.
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What it leaves out on purpose.
+    validations:
+      required: true
+
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: The issues of the milestone in steps, one column each, and their "blocked by" links, as a Mermaid diagram. The issues of one step can be built in parallel. Rewritten by /milestone each time an issue is added.
+      value: |
+        ```mermaid
+        flowchart LR
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Open questions
+      description: "One line per question still open in an issue of the milestone. `None.` until then."
+      value: None.

@@ -22,7 +22,9 @@
       "Bash(gh run list *)",
       "Bash(gh run view *)",
       "Bash(python3 .claude/scripts/post-review.py *)",
-      "Bash(python3 bump_version.py check *)"
+      "Bash(python3 bump_version.py check *)",
+      "Bash(bash api/ci.sh *)",
+      "Bash(bash e2e/ci.sh *)"
     ],
     "ask": [
       "Bash(git push *)",

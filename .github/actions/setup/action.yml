@@ -1,0 +1,22 @@
+name: Set up a module
+description: Installs the language version that the module asks for in its own folder.
+inputs:
+  folder:
+    description: Folder of the module
+    required: true
+runs:
+  using: composite
+  steps:
+    - if: ${{ hashFiles(format('{0}/.nvmrc', inputs.folder)) != '' }}
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: ${{ inputs.folder }}/.nvmrc
+    - if: ${{ hashFiles(format('{0}/.java-version', inputs.folder)) != '' }}
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version-file: ${{ inputs.folder }}/.java-version
+    - if: ${{ hashFiles(format('{0}/.python-version', inputs.folder)) != '' }}
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: ${{ inputs.folder }}/.python-version

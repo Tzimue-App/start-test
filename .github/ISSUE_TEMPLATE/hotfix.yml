@@ -1,0 +1,123 @@
+name: Hotfix
+description: A critical bug of the version in production, with a short fix. Anything else is an idea.
+title: "fix(<area>): <expected behaviour>"
+labels: ["type: bug", "hotfix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A hotfix goes straight to `main`. It must be **critical** and **short**. If it is not both, write an idea instead.
+        **Do not post tokens, passwords, real e-mail addresses or other personal data.**
+        Exploitable security weaknesses go to *Security → Report a vulnerability*, not here.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The stable version that has the bug.
+      placeholder: v1.4.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: critical
+    attributes:
+      label: Why it is critical
+      options:
+        - Data is lost or corrupted
+        - The application, or one of its main functions, cannot be used
+        - Security is broken, and the weakness is already public
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who is affected and since when. Say why there is no workaround. If there is one, this is not a hotfix.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: Area
+      options:
+        - label: "api"
+        - label: "e2e"
+        - label: "infra"
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduce the bug
+      description: From a fresh start of this version. The exact commands, data and clicks, so that anyone sees the bug at the first try.
+      placeholder: |
+        1. Start v1.4.0
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What is seen at the last step, with the error message or the log lines.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What must be seen at the last step instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: The smallest change that repairs it, as a numbered development plan. The first step is the test that shows the bug.
+      value: |
+        1. A test that reproduces the bug, then the fix
+    validations:
+      required: true
+
+  - type: textarea
+    id: check
+    attributes:
+      label: Test the solution
+      description: What a person does by hand on the fixed version, and what must be seen. Include what is close to the fix and must not break.
+      placeholder: |
+        1. Do the steps of "Reproduce the bug": …
+        2. Still works: …
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable, pass/fail.
+      value: |
+        - [ ] **Given** …, **when** …, **then** …
+        - [ ] **Non-regression:** a test fails without the fix and passes with it
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What is left for an idea, such as the deeper cause or a cleanup.
+    validations:
+      required: true
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Open questions
+      description: "Raised while the issue is built, with the answer of a person. `None.` until then."
+      value: None.

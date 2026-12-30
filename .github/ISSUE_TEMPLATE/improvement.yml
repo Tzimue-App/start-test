@@ -1,0 +1,101 @@
+name: Improvement
+description: Setup, refactoring, performance, security hardening, dependency update, tooling, CI, tests or docs. Nothing is broken and nothing new is visible.
+title: "<chore|refactor|perf|security|ci|docs|test>(<area>): <outcome>"
+labels: ["type: improvement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One pull request per issue.
+        Exploitable weaknesses go to *Security → Report a vulnerability*, not here.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Project setup
+        - Refactoring / clean code
+        - Performance
+        - Security hardening
+        - Dependency / framework update
+        - Tooling / CI / DevOps
+        - Tests
+        - Documentation
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: Area
+      options:
+        - label: "api"
+        - label: "e2e"
+        - label: "infra"
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current state
+      description: What exists today, with `path/file:line` links, versions or measurements.
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation and impact
+      description: What it costs to leave it as it is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Steps, migration path, and how to undo a risky change.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Measurable. Include "no behaviour change" checks for refactorings.
+      value: |
+        - [ ] …
+        - [ ] **Non-regression:** all existing tests pass unchanged
+    validations:
+      required: true
+
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test plan
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Open questions
+      description: "Raised while the issue is built, with the answer of a person. `None.` until then."
+      value: None.
+
+  - type: markdown
+    attributes:
+      value: |
+        ### Definition of Done
+        - [ ] All acceptance criteria are checked
+        - [ ] The checks pass
+        - [ ] Docs updated
+        - [ ] Pull request reviewed and merged by a person

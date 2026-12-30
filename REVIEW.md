@@ -30,5 +30,5 @@ Test data that is wrong on purpose says so, next to the error: `Intentionally wr
 
 - Style, naming, or refactoring that fixes no bug.
 - What the check commands of `CLAUDE.md` already enforce, such as formatting, lint or types.
-- Generated files, lock files and copied third-party code: <GENERATED_PATHS>. Report instead a change made by hand in a generated file.
+- Generated files, lock files and copied third-party code: **/requirements.lock. Report instead a change made by hand in a generated file.
 - Work planned for later. A range that starts at `HEAD` is one step of the plan in `.review/issue.md`: what a later step of that plan builds is not missing. In any other range, everything must be there.

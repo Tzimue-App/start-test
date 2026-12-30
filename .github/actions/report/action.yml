@@ -1,0 +1,37 @@
+name: Keep the test results
+description: Publishes the HTML report of a module, readable in the browser, and keeps its results for the comment.
+inputs:
+  name:
+    description: Name given to suite.sh
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Write the HTML report
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+      run: python3 .github/scripts/report.py html "$RUNNER_TEMP/tests/$NAME" "$NAME" "$RUNNER_TEMP/tests/$NAME/test-report-$NAME.html"
+    # Not zipped: the link opens the page. The name of the file is the name of the artifact
+    - id: html
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        path: ${{ runner.temp }}/tests/${{ inputs.name }}/test-report-${{ inputs.name }}.html
+        archive: false
+        if-no-files-found: ignore
+        overwrite: true
+        retention-days: 90 # the most GitHub allows on a public repository
+    - name: Keep the link
+      if: ${{ steps.html.outputs.artifact-url != '' }}
+      shell: bash
+      env:
+        NAME: ${{ inputs.name }}
+        URL: ${{ steps.html.outputs.artifact-url }}
+      run: echo "$URL" > "$RUNNER_TEMP/tests/$NAME/url"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: tests-${{ inputs.name }}
+        path: ${{ runner.temp }}/tests
+        if-no-files-found: ignore
+        overwrite: true
+        retention-days: 7

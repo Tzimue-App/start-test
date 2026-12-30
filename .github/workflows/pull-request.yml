@@ -1,0 +1,152 @@
+name: Pull request
+
+# Tests a pull request. The job pr-gate sums it up: the branch rules require it into dev, test and
+# main. Into a milestone it only informs, and dev is where a failure stops.
+# The job report writes the results in a comment of the pull request, with a link to the full report of
+# each module. It blocks nothing.
+# Nothing runs on a draft. No path filter here: it would leave pr-gate pending for ever.
+
+on:
+  pull_request:
+    branches: ["milestone/*", dev, test, main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      modules: ${{ steps.plan.outputs.modules }}
+      stack: ${{ steps.plan.outputs.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the branches and choose what to test
+        id: plan
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: python3 .github/scripts/plan.py
+      - name: Check the changelog
+        if: ${{ github.base_ref == 'dev' && startsWith(github.head_ref, 'milestone/') }}
+        run: python3 bump_version.py check --base origin/dev
+      - name: Check the changelog of a hotfix
+        if: ${{ startsWith(github.head_ref, 'hotfix/') }}
+        run: python3 bump_version.py check --base origin/main --hotfix
+
+  module:
+    needs: plan
+    if: ${{ needs.plan.outputs.modules != '[]' }}
+    name: module (${{ matrix.module.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.plan.outputs.modules) }}
+    env:
+      MODULE: ${{ matrix.module.name }}
+      FOLDER: ${{ matrix.module.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          folder: ${{ matrix.module.folder }}
+      - run: bash .github/scripts/suite.sh "$MODULE" "$FOLDER" lint
+      - run: bash .github/scripts/suite.sh "$MODULE" "$FOLDER" unit
+      - run: bash .github/scripts/suite.sh "$MODULE" "$FOLDER" integration
+      - uses: ./.github/actions/report
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.module.name }}
+
+  stack:
+    needs: [plan, module]
+    if: ${{ needs.plan.outputs.stack == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/stack
+        with:
+          version: pr-${{ github.event.pull_request.number }}
+          e2e: "true"
+          scan: ${{ github.base_ref == 'main' }}
+      - uses: ./.github/actions/report
+        if: ${{ always() }}
+        with:
+          name: whole-stack
+
+  report:
+    needs: [plan, module, stack]
+    # Also after a failure, but not for a run replaced by a newer one
+    if: ${{ !cancelled() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The only job that may write. It does not run the code of the project
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tests-*
+          path: ${{ runner.temp }}/tests
+          merge-multiple: true
+      # The pages, the JUnit files and the output of every module
+      - name: Keep it all in one file
+        id: zip
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-report
+          path: ${{ runner.temp }}/tests
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 90
+      - name: Write the report
+        env:
+          ZIP_URL: ${{ steps.zip.outputs.artifact-url }}
+          NEEDS: ${{ toJSON(needs) }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 .github/scripts/report.py comment "$RUNNER_TEMP/tests" "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      # From a fork, GitHub gives no right to write: the report is then only on the page of the run
+      - name: Put it in the pull request
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: bash .github/scripts/comment.sh "$RUNNER_TEMP/report.md"
+
+  pr-gate:
+    needs: [plan, module, stack]
+    # always(): it must also run, and fail, when another job failed
+    if: ${{ always() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/gate.py
