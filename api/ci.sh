@@ -44,9 +44,16 @@ unit() {
     --cov=app --cov-report=term-missing --cov-fail-under="$COVERAGE_MIN"
 }
 
+integration() {
+  local reports="${TEST_REPORTS:-build/reports/integration}"
+  mkdir -p "$reports"
+  rm -f "$reports/pytest.xml"
+  .venv/bin/pytest tests/integration --junit-xml "$reports/pytest.xml"
+}
+
 case "${1:-}" in
   lint) setup; lint ;;
   unit) setup; unit ;;
-  integration) echo "no integration test yet" ;;
+  integration) setup; integration ;;
   *) echo "unknown: ${1:-}"; exit 2 ;;
 esac
