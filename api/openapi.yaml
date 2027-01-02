@@ -1,0 +1,39 @@
+# The contract of the API, written by hand: change it first, then the code
+openapi: 3.1.0
+info:
+  title: start-test
+  description: The API of start-test.
+  # Not kept up to date: GET /version tells the versions
+  version: 0.0.0
+paths:
+  /version:
+    get:
+      summary: The version of the project and of each of its modules
+      responses:
+        "200":
+          description: The versions of the running application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Versions"
+              example:
+                version: 0.1.0-alpha
+                modules:
+                  api: 0.1.0
+                  e2e: 0.1.0
+components:
+  schemas:
+    Versions:
+      type: object
+      required:
+        - version
+        - modules
+      properties:
+        version:
+          type: string
+          description: The version of the project, with the suffix of its stage
+        modules:
+          type: object
+          description: The version of each module, by the name of the module
+          additionalProperties:
+            type: string

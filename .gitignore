@@ -19,6 +19,7 @@ node_modules/
 __pycache__/
 .venv/
 coverage/
+.coverage
 
 # Logs, editors, systems
 *.log

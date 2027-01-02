@@ -1,3 +1,32 @@
 [project]
 name = "api"
 version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.170.9",
+  "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.18.4", # the test client of FastAPI needs it
+  "mypy>=2.5.0",
+  "pytest>=9.2.0",
+  "pytest-cov>=7.1.0",
+  "pyyaml>=6.0.5",
+  "ruff>=0.17.8",
+  "types-pyyaml>=6.0.12",
+  "uv>=0.14.0", # ci.sh installs the one of the lock
+]
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.coverage.report]
+# Without it, a file that no test imports is left out when its folder has no __init__.py
+include_namespace_packages = true
+# Without it, 79.5 % is rounded to 80 % and passes the limit
+precision = 2

@@ -1,0 +1,34 @@
+# The whole application:
+#   docker compose up --build --wait
+#     the local code, no variable needed
+#   IMAGE_PREFIX=<prefix> IMAGE_TAG=<tag> docker compose up --no-build --wait
+#     images already built or published. Without --no-build, a missing image that cannot be
+#     pulled is replaced by a build of the local code, under the same name
+
+services:
+  api:
+    # The same name as in .github/scripts/images.sh. "localhost/": never looked for in a public registry
+    image: ${IMAGE_PREFIX:-localhost/start-test}-api:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      # This machine only: there is no authentication
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # The image has no curl. http.client follows no redirect: only a 200 is healthy
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import http.client, sys
+          api = http.client.HTTPConnection("127.0.0.1", 8000, timeout=3)
+          api.request("GET", "/version")
+          sys.exit(api.getresponse().status != 200)
+      timeout: 5s
+      interval: 10s
+      retries: 3
+      # Checked every second until it is ready, so that --wait returns at once
+      start_period: 30s
+      start_interval: 1s
