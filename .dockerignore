@@ -1,0 +1,37 @@
+# What never enters the build of an image. Keep the secrets in line with .gitignore
+
+# Secrets, at any depth
+**/.env
+**/.env.*
+**/secrets
+**/*.pem
+**/*.key
+
+# Git, and the files of the tools around the code
+.git
+.github
+.claude
+.review
+**/CLAUDE.local.md
+
+# Built files, dependencies and caches
+**/build
+**/dist
+**/target
+**/.gradle
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.venv
+**/coverage
+**/.coverage
+**/.coverage.*
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+
+# Logs, editors, systems
+**/*.log
+**/.idea
+**/.vscode
+**/.DS_Store
