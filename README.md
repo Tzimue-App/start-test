@@ -11,7 +11,7 @@ version=0.1.0
 git clone --branch "v$version" https://github.com/Tzimue-App/start-test.git && cd start-test
 export IMAGE_TAG=$version
 export IMAGE_PREFIX=$(echo "ghcr.io/Tzimue-App/start-test" | tr '[:upper:]' '[:lower:]')
-docker compose up --wait
+docker compose up --no-build --wait
 ```
 
 ## Something is wrong
