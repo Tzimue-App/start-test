@@ -30,20 +30,23 @@ lint() {
   .venv/bin/ruff check || status=1
   .venv/bin/ruff check --quiet --output-format junit --output-file "$reports/ruff-check.xml" || status=1
 
-  # Without any Python file, mypy fails and "ruff format" writes an empty report
-  if [ -z "$(find . -name .venv -prune -o -name '*.py' -print -quit)" ]; then
-    echo "no Python file yet: formatting and types not checked"
-    return "$status"
-  fi
   .venv/bin/ruff format --diff || status=1
   .venv/bin/ruff format --check --quiet --output-format junit > "$reports/ruff-format.xml" || status=1
   .venv/bin/mypy --junit-xml "$reports/mypy.xml" . || status=1
   return "$status"
 }
 
+unit() {
+  local reports="${TEST_REPORTS:-build/reports/unit}"
+  mkdir -p "$reports"
+  rm -f "$reports/pytest.xml"
+  .venv/bin/pytest tests/unit --junit-xml "$reports/pytest.xml" \
+    --cov=app --cov-report=term-missing --cov-fail-under="$COVERAGE_MIN"
+}
+
 case "${1:-}" in
   lint) setup; lint ;;
-  unit) echo "no unit test yet" ;;
+  unit) setup; unit ;;
   integration) echo "no integration test yet" ;;
   *) echo "unknown: ${1:-}"; exit 2 ;;
 esac

@@ -21,3 +21,12 @@ dev = [
 
 [tool.mypy]
 strict = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.coverage.report]
+# Without it, a file that no test imports is left out when its folder has no __init__.py
+include_namespace_packages = true
+# Without it, 79.5 % is rounded to 80 % and passes the limit
+precision = 2
