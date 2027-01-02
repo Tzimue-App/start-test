@@ -20,6 +20,7 @@ The state is in Git, in `.review/` and on GitHub, never in your memory. Running 
   - anywhere else: say where you are and where to open Claude, and stop.
 - `gh issue view $ARGUMENTS --json number,title,body,state,labels,milestone,blockedBy`. Stop, with the reason, if:
   - the issue is closed, or is a milestone file (label `question`);
+  - it is already built: `gh pr list --state merged --limit 200 --json number,headRefName` has a branch `<type>/$ARGUMENTS-<slug>` or `hotfix/$ARGUMENTS-<slug>`. A change, or a late answer to a question, is a new idea: `/idea`;
   - it has no milestone: `/milestone` comes first. Except with the label `hotfix`: follow *Hotfix* too;
   - it has the label `question: critical`, or a critical question without an answer: see *Going on after a critical question* in the shared file;
   - *Proposed solution* has no numbered development plan, or there is no acceptance criterion: a person completes the issue on GitHub.
@@ -54,12 +55,17 @@ An issue with the label `hotfix` repairs the version on `main`. Everything here 
    - The steps are the numbered list of the development plan, N in all. `git log --format=%s origin/<milestone branch>..HEAD` shows the steps done: each has one commit that ends with `(#$ARGUMENTS, step <k>/<N>)`.
    - `git status --porcelain` not empty: the next step was cut short. Its changes are kept: `implementer` is told to read them and finish.
    - If the plan changed since the first step, or the commits do not match it, stop and ask.
-   - All the steps done and nothing left to commit: go to *End*.
+   - A minor question has an answer waiting (see *Answers to minor questions* in the shared file): do step 2 first. The changes not committed may then be those of the answer, cut short, and not those of the next step: read them to know.
+   - All the steps done, nothing left to commit and no answer waiting: go to *End*.
    - No step done and no change: run the check commands of `CLAUDE.md` once, before any code. If they fail, stop: the starting point is broken, or something must be installed.
 
    Say in one line where the work starts.
 
-2. **For each step left, in order**, without asking between two steps:
+2. **Apply the waiting answers**, if there are any and at least one step is done. A step cut short is finished first. `implementer` gets `.review/issue.md`, the answers and the steps done with their commits. Then run the review loop as in a step, post its report `.review/answers-<questions>.json` (for example `answers-Q1-Q2.json`), titled `Answers: <questions>`, and commit: `git add -A`, then `git commit -m "<type>(<area>): apply the answer to <questions> (#$ARGUMENTS, answers)"`. Nothing to change in the code: no review, no report, no commit. Then tick the questions.
+
+   No step done yet: the steps below build the answers directly. Give them to `implementer`, and tick each question once the step it concerns is committed.
+
+3. **For each step left, in order**, without asking between two steps:
    1. **Build.** Call `implementer` with: the step and its number, `.review/issue.md`, the steps done with their commits, and the answers of the person that concern it. If it answers `BLOCKED`, on a question or on checks it cannot make pass: write the critical question, post the report, stop.
    2. **Review.** Run the review loop. Its review is the `code-review` skill with the arguments `medium --include-pre-existing HEAD..<snapshot>`, without `--comment` and without `--fix`: only this step is reviewed.
    3. **Check.** Read the changes yourself against the step: it is built, its test came first, nothing else changed. Something missing goes back to `implementer` as an important finding of the loop.

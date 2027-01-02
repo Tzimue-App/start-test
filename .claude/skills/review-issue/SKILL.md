@@ -32,7 +32,7 @@ An issue with the label `hotfix` goes straight into `main`. Everything here appl
 
 1. **Bring the branch up to date.** If `origin/<milestone branch>` has commits that `HEAD` does not have: with a clean working tree, `git merge --no-edit origin/<milestone branch>`. On a conflict, `git merge --abort` and stop: the person decides how to solve it. With changes not committed, do it after step 3 instead.
 
-2. **Check.** Run the check commands of `CLAUDE.md`. What fails is the first thing `implementer` fixes.
+2. **Apply and check.** If a minor question has an answer waiting (see *Answers to minor questions* in the shared file), `implementer` applies it now: the review below then covers it, and step 4 commits it. Then run the check commands of `CLAUDE.md`. What fails is the first thing `implementer` fixes.
 
 3. **Review the whole issue.** Run the review loop. Each of its reviews is both of these, on the range `origin/<milestone branch>...<snapshot>`. Write the diff first, then start both in the same message, in the background:
    - the `code-review` skill with the arguments `high --include-pre-existing origin/<milestone branch>...<snapshot>`, without `--comment` and without `--fix`;
@@ -44,13 +44,14 @@ An issue with the label `hotfix` goes straight into `main`. Everything here appl
 
    The reports of the steps are on the issue (`gh issue view $ARGUMENTS --json comments`): what was rejected there is not raised again, unless the whole issue shows it was wrong.
 
-4. **Commit the fixes**, if there are any: `git add -A`, then `git commit -m "fix(<area>): apply the review of the issue (#$ARGUMENTS, review)"`. If the milestone branch was merged after the review, run the checks again.
+4. **Commit the fixes**, if there are any: `git add -A`, then `git commit -m "fix(<area>): apply the review of the issue (#$ARGUMENTS, review)"`. If the milestone branch was merged after the review, run the checks again. Then tick the questions whose answer was applied.
 
 5. **Report.** Write the minor questions in the two bodies. Post the report `.review/issue-review.json`, titled `Whole issue`, with the result of the checks and each criterion not verified in `notes`. If a critical question is open, stop here: nothing is pushed.
 
 6. **Push and open the pull request**, with one command per call. Skip what already exists.
    - `git push -u origin <branch>`
-   - `gh pr create --draft --base <milestone branch> --head <branch> --title "<title of the issue>" --body-file .review/pr.md`. In English, and public: what was done and why, how to check it, the criteria not verified as `- [ ] <criterion>: <check to do>`, the minor questions with the default taken, the size if it is over the limit of `CLAUDE.md`, and the line `Implements #$ARGUMENTS`. Not `Closes`: GitHub closes an issue only from the default branch, and the pull request of the milestone does it.
+   - `gh pr create --draft --base <milestone branch> --head <branch> --title "<title of the issue>" --body-file .review/pr.md`. In English, and public: what was done and why, how to check it, the criteria not verified as `- [ ] <criterion>: <check to do>`, the minor questions with the default taken or the answer applied, the size if it is over the limit of `CLAUDE.md`, and the line `Implements #$ARGUMENTS`. Not `Closes`: GitHub closes an issue only from the default branch, and the pull request of the milestone does it.
+   - The pull request already exists and an answer changed since: take its body as it is on GitHub now, correct that question in it and nothing else, then `gh pr edit <number> --body-file .review/pr.md`.
    - `gh issue edit $ARGUMENTS --body-file .review/issue-body.md`: the body as it is on GitHub now, with the criteria that are met ticked. Change nothing else.
    - `gh pr ready <number>`
 
