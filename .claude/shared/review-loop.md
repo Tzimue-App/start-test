@@ -66,6 +66,14 @@ Read each body again right before you change it, change only that section, and w
 
 **Going on after a critical question.** While the label is there, or a critical question has no answer, do not start: name the question and stop. A person writes the answer on the `Answer:` line, then removes the label. Never do either yourself. Once both are done, tick the question wherever it is written, apply the answer, and start the loop again from review 1.
 
+**Answers to minor questions.** They stop nothing: while `Answer:` is empty, the default stands, and the merge of the issue accepts it. An answer is waiting when its question is minor, not ticked, and its `Answer:` line is filled in. An answer given in the session: write it on that line first. `/implement` and `/review-issue` look for the waiting answers each time they start, in the body of the issue as it is on GitHub now:
+
+- The same as the default taken: nothing to change in the code.
+- Different: `implementer` applies it to everything already built, test first if the behaviour changes. The skill says when, and how it is reviewed and committed.
+- Unclear, or against an acceptance criterion or the scope of the issue: say why and stop. The person changes the answer or the issue.
+
+Tick the question in the issue and in the milestone file only once its answer is in a commit, or at once if there is nothing to change. Name the answers applied in the `notes` of the next report.
+
 ## Report
 
 One report on the issue at the end of each loop, or when it stops, covering all its reviews. Write `.review/<name>.json`:
